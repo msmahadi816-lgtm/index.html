@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduManage Pro - Institution Management System</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --secondary: #0f766e;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animations */
+    @keyframes slideDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-60px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeSlidePage {
+      0% {
+        opacity: 0;
+        transform: translateX(25px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes pulseScale {
+      0% {
+        opacity: 0;
+        transform: scale(0.7);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .slide-down-anim {
+      animation: slideDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-transition {
+      animation: fadeSlidePage 0.4s ease-out forwards;
+    }
+
+    /* Auth Wrapper */
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+    }
+
+    .auth-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 450px;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .auth-header i {
+      font-size: 38px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .auth-header h2 {
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .auth-header p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary-light);
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 40px;
+    }
+
+    .toggle-eye {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      margin-top: 10px;
+    }
+
+    .btn-outline:hover {
+      background: #eff6ff;
+    }
+
+    .link-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary-light);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .password-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Thank You Splash Screen */
+    #thankYouScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f766e, #1e3a8a);
+      color: #fff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .thankyou-box {
+      animation: pulseScale 0.8s ease-out forwards;
+    }
+
+    .thankyou-box i {
+      font-size: 64px;
+      color: #4ade80;
+      margin-bottom: 16px;
+    }
+
+    .thankyou-box h1 {
+      font-size: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .thankyou-box p {
+      margin-top: 8px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    /* Main App Dashboard */
+    #appScreen {
+      display: none;
+    }
+
+    /* Top Header */
+    .app-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .search-box-group {
+      display: flex;
+      flex: 1;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .search-box-group input,
+    .search-box-group select {
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: none;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-box-group input {
+      width: 100%;
+      min-width: 85px;
+    }
+
+    .search-box-group select {
+      max-width: 95px;
+    }
+
+    .header-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      position: relative;
+    }
+
+    .three-dot-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .three-dot-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .class-dropdown-menu {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      background: #fff;
+      color: var(--text);
+      width: 210px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 250;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .class-dropdown-menu.open {
+      display: block;
+      animation: slideDown 0.25s ease-out;
+    }
+
+    .class-menu-header {
+      background: #f8fafc;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    .class-list-scroll {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .class-item {
+      padding: 9px 14px;
+      font-size: 13.5px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .class-item:hover,
+    .class-item.active {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .inst-banner {
+      background: linear-gradient(90deg, #1e40af, #0f766e);
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .inst-banner h3 {
+      font-size: 17px;
+    }
+
+    .inst-banner p {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .badge-role {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-card span {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stat-card strong {
+      font-size: 20px;
+      color: var(--primary);
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* Section Card */
+    .card-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    /* Student List Items */
+    .student-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #fafafa;
+    }
+
+    .student-info h4 {
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .student-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 20px;
+      animation: slideDown 0.35s ease-out;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .member-list {
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: #f8fafc;
+      margin-top: 6px;
+    }
+
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .member-row:last-child {
+      border-bottom: none;
+    }
+
+    .class-count-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THANK YOU SPLASH ANIMATION -->
+  <div id="thankYouScreen">
+    <div class="thankyou-box">
+      <i class="fas fa-circle-check"></i>
+      <h1>Thankyou For Your Response</h1>
+      <p>Preparing your institution dashboard...</p>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATION SCREEN -->
+  <div id="authScreen" class="auth-container">
+    <div class="auth-card slide-down-anim" id="authCard">
+      <div class="auth-header">
+        <i class="fas fa-graduation-cap"></i>
+        <h2 id="authTitle">Teacher & Admin Login</h2>
+        <p id="authSubtitle">Access your educational institution portal</p>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" autocomplete="on">
+        <div class="form-group">
+          <label for="loginIdentifier">Phone Number or G-mail / E-mail</label>
+          <input
+            type="text"
+            id="loginIdentifier"
+            name="username"
+            autocomplete="username"
+            class="form-control"
+            placeholder="Enter Phone Number or G-mail / E-mail"
+            required
+          />
+          <div id="loginEmailError" class="error-msg">Rong Your G-mail/ E-mail</div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="loginPassword"
+              name="password"
+              autocomplete="current-password"
+              class="form-control"
+              placeholder="Enter Password"
+              maxlength="12"
+              required
+            />
+            <i class="fas fa-eye toggle-eye" onclick="togglePasswordVisibility('loginPassword', this)" title="Show Password"></i>
+          </div>
+          <div id="loginPassError" class="error-msg">Rong Your Password</div>
+        </div>
+
+        <div class="link-row">
+          <button type="button" class="link-btn" onclick="switchAuthView('forgot')">Forgot Password?</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Login</button>
+        <button type="button" class="btn btn-outline" onclick="switchAuthView('signup')">Sign-up</button>
+      </form>
+
+      <!-- SIGN-UP FORM -->
+      <form id="signupForm" class="hidden" autocomplete="on">
+        <div class="form-group">
+          <label for="regFirstName">First Name</label>
+          <input type="text" id="regFirstName" class="form-control" placeholder="Enter First Name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regLastName">Last Name</label>
+          <input type="text" id="regLastName" class="form-control" placeholder="Enter Last Name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail">G-mail / E-mail</label>
+          <input type="email" id="regEmail" name="email" autocomplete="email" class="form-control" placeholder="Enter G-mail or E-mail" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regPhone">Phone Number</label>
+          <input type="tel" id="regPhone" name="tel" autocomplete="tel" class="form-control" placeholder="Enter Phone Number" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regDivision">Division</label>
+          <select id="regDivision" class="form-control" onchange="handleDivisionChange()" required>
+            <option value="">Select Division</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="regDistrict">District</label>
+          <select id="regDistrict" class="form-control" onchange="handleDistrictChange()" required>
+            <option value="">Select District</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="regThana">Upazila / Thana</label>
+          <select id="regThana" class="form-control" required>
+            <option value="">Select Upazila / Thana</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="regInstitution">Institution Name</label>
+          <input type="text" id="regInstitution" class="form-control" placeholder="Enter Educational Institution Name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="regPassword">Create Password</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="regPassword"
+              name="new-password"
+              autocomplete="new-password"
+              class="form-control"
+              placeholder="8-12 chars (Uppercase, Lowercase & Number)"
+              minlength="8"
+              maxlength="12"
+              required
+            />
+            <i class="fas fa-eye toggle-eye" onclick="togglePasswordVisibility('regPassword', this)" title="Show Password"></i>
+          </div>
+          <div class="password-hint">Rule: Minimum 8, maximum 12 characters with uppercase, lowercase, and numbers.</div>
+          <div id="signupPassError" class="error-msg">Password must be 8-12 characters and include uppercase, lowercase, and a number.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create Account</button>
+        <button type="button" class="btn btn-outline" onclick="switchAuthView('login')">Back to Login</button>
+      </form>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <form id="forgotForm" class="hidden">
+        <div class="form-group">
+          <label for="forgotEmail">Registered G-mail / E-mail</label>
+          <input type="email" id="forgotEmail" class="form-control" placeholder="Enter your G-mail / E-mail" required />
+          <div id="forgotError" class="error-msg">Rong Your G-mail/ E-mail</div>
+        </div>
+
+        <div class="form-group">
+          <label for="resetNewPassword">New Password</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="resetNewPassword"
+              class="form-control"
+              placeholder="Enter New Password (8-12 chars)"
+              minlength="8"
+              maxlength="12"
+              required
+            />
+            <i class="fas fa-eye toggle-eye" onclick="togglePasswordVisibility('resetNewPassword', this)" title="Show Password"></i>
+          </div>
+          <div id="resetPassError" class="error-msg">Password must be 8-12 characters with uppercase, lowercase & number.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Reset Password</button>
+        <button type="button" class="btn btn-outline" onclick="switchAuthView('login')">Back to Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SCREEN -->
+  <div id="appScreen">
+    <!-- HEADER -->
+    <header class="app-header">
+      <!-- Top Left: Profile + Search Roll & Class -->
+      <div class="header-top-row">
+        <button class="profile-trigger" onclick="openProfileModal()">
+          <i class="fas fa-user-circle"></i>
+          <span>Profile</span>
+        </button>
+
+        <div class="search-box-group">
+          <input
+            type="text"
+            id="searchRollInput"
+            placeholder="Search Roll..."
+            oninput="renderAllData()"
+          />
+          <select id="searchClassSelect" onchange="syncClassSelection(this.value)">
+            <option value="ALL">All Class</option>
+            <option value="Class 1">Class 1</option>
+            <option value="Class 2">Class 2</option>
+            <option value="Class 3">Class 3</option>
+            <option value="Class 4">Class 4</option>
+            <option value="Class 5">Class 5</option>
+            <option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option>
+            <option value="Class 8">Class 8</option>
+            <option value="Class 9">Class 9</option>
+            <option value="Class 10">Class 10</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Below Left Search: 3-Dot Class Menu + Section Tabs -->
+      <div class="header-sub-row">
+        <div class="three-dot-wrapper">
+          <button class="three-dot-btn" onclick="toggleThreeDotMenu()" title="Class Options">
+            <i class="fas fa-ellipsis-vertical"></i>
+          </button>
+          <span id="activeClassLabel" style="font-size: 12.5px; font-weight: 600;">All Classes</span>
+
+          <!-- 3-Dot Dropdown with Class 1 to Class 10 -->
+          <div id="threeDotMenu" class="class-dropdown-menu">
+            <div class="class-menu-header">Class Option (1st - 10th)</div>
+            <div class="class-list-scroll" id="classMenuList"></div>
+          </div>
+        </div>
+
+        <div class="nav-tabs">
+          <button class="nav-tab active" id="tabStudents" onclick="switchMainTab('students')">Student Info</button>
+          <button class="nav-tab" id="tabResults" onclick="switchMainTab('results')">Result Info</button>
+          <button class="nav-tab" id="tabAdd" onclick="switchMainTab('add')">+ Add Info</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-container">
+      <!-- Institution Summary Banner -->
+      <div class="inst-banner page-transition">
+        <div>
+          <h3 id="bannerInstName">Institution Name</h3>
+          <p id="bannerLocation">Division, District, Upazila</p>
+        </div>
+        <div class="badge-role" id="bannerUserBadge">ID: 010001</div>
+      </div>
+
+      <!-- Statistics & Class-wise Student Count -->
+      <div class="stats-grid page-transition">
+        <div class="stat-card">
+          <span>Total Students</span>
+          <strong id="totalStudentsCount">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Total Exam Results</span>
+          <strong id="totalResultsCount">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Selected Class Count</span>
+          <strong id="selectedClassCount">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Registered Teachers</span>
+          <strong id="totalTeachersCount">0</strong>
+        </div>
+      </div>
+
+      <!-- Class-Wise Student Count Breakdown -->
+      <div class="card-box page-transition">
+        <div class="card-title">
+          <span><i class="fas fa-users"></i> Student Count by Class (Class 1 - Class 10)</span>
+        </div>
+        <div class="class-count-pills" id="classCountPills"></div>
+      </div>
+
+      <!-- SECTION 1: STUDENT INFORMATION -->
+      <section id="sectionStudents" class="card-box page-transition">
+        <div class="card-title">
+          <span><i class="fas fa-user-graduate"></i> Student Information</span>
+          <span style="font-size: 12px; color: var(--muted);" id="studentFilterTag">Showing: All Classes</span>
+        </div>
+        <div id="studentListContainer"></div>
+      </section>
+
+      <!-- SECTION 2: RESULT INFORMATION -->
+      <section id="sectionResults" class="card-box page-transition hidden">
+        <div class="card-title">
+          <span><i class="fas fa-award"></i> Exam Result Information</span>
+          <span style="font-size: 12px; color: var(--muted);" id="resultFilterTag">Showing: All Classes</span>
+        </div>
+        <div id="resultListContainer"></div>
+      </section>
+
+      <!-- SECTION 3: ADD STUDENT & RESULT INFORMATION -->
+      <section id="sectionAdd" class="page-transition hidden">
+        <!-- Add Student Form -->
+        <div class="card-box">
+          <div class="card-title">
+            <span><i class="fas fa-user-plus"></i> Add New Student Information</span>
+          </div>
+          <form id="addStudentForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="stName" class="form-control" placeholder="Enter Student Name" required />
+              </div>
+              <div class="form-group">
+                <label>Roll Number</label>
+                <input type="text" id="stRoll" class="form-control" placeholder="Enter Roll Number" required />
+              </div>
+              <div class="form-group">
+                <label>Class</label>
+                <select id="stClass" class="form-control" required>
+                  <option value="">Select Class</option>
+                  <option value="Class 1">Class 1</option>
+                  <option value="Class 2">Class 2</option>
+                  <option value="Class 3">Class 3</option>
+                  <option value="Class 4">Class 4</option>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8">Class 8</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 10">Class 10</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Guardian Phone</label>
+                <input type="tel" id="stPhone" class="form-control" placeholder="Enter Guardian Phone" required />
+              </div>
+              <div class="form-group">
+                <label>Address / Additional Info</label>
+                <input type="text" id="stAddress" class="form-control" placeholder="Village / Section / Note" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Save Student Information</button>
+          </form>
+        </div>
+
+        <!-- Add Exam Result Form -->
+        <div class="card-box">
+          <div class="card-title">
+            <span><i class="fas fa-file-pen"></i> Add Student Exam Result</span>
+          </div>
+          <form id="addResultForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="resStName" class="form-control" placeholder="Enter Student Name" required />
+              </div>
+              <div class="form-group">
+                <label>Roll Number</label>
+                <input type="text" id="resRoll" class="form-control" placeholder="Enter Roll Number" required />
+              </div>
+              <div class="form-group">
+                <label>Class</label>
+                <select id="resClass" class="form-control" required>
+                  <option value="">Select Class</option>
+                  <option value="Class 1">Class 1</option>
+                  <option value="Class 2">Class 2</option>
+                  <option value="Class 3">Class 3</option>
+                  <option value="Class 4">Class 4</option>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8">Class 8</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 10">Class 10</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Exam Name</label>
+                <input type="text" id="resExamName" class="form-control" placeholder="e.g. Annual Exam" required />
+              </div>
+              <div class="form-group">
+                <label>Total Marks / GPA</label>
+                <input type="text" id="resMarks" class="form-control" placeholder="e.g. 850 / GPA 5.00" required />
+              </div>
+              <div class="form-group">
+                <label>Status / Grade</label>
+                <input type="text" id="resGrade" class="form-control" placeholder="e.g. Passed (A+)" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Save Exam Result</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PROFILE & SETTINGS MODAL -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-user-gear"></i> Profile & Settings</h3>
+        <button class="close-modal" onclick="closeProfileModal()">&times;</button>
+      </div>
+
+      <!-- Current User Info & Edit Form -->
+      <form id="editProfileForm">
+        <div class="form-group">
+          <label>Teacher User ID (Auto-Generated & Locked)</label>
+          <input type="text" id="profUserId" class="form-control" readonly style="background: #f1f5f9; font-weight: 700; color: var(--primary);" />
+        </div>
+
+        <div class="form-group">
+          <label>Role / Control Access</label>
+          <input type="text" id="profRole" class="form-control" readonly style="background: #f1f5f9;" />
+        </div>
+
+        <div class="form-group">
+          <label>First Name (Editable)</label>
+          <input type="text" id="profFirstName" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label>Last Name (Editable)</label>
+          <input type="text" id="profLastName" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label>Institution Name (Editable)</label>
+          <input type="text" id="profInstitution" class="form-control" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </form>
+
+      <hr style="margin: 18px 0; border: 0; border-top: 1px solid var(--border);" />
+
+      <!-- Settings: Registered Members & User IDs -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong style="font-size: 14px; color: var(--primary);">Settings: Registered Members</strong>
+          <span class="pill" id="modalMemberCount">Total Members: 0</span>
+        </div>
+        <div class="member-list" id="modalMemberList"></div>
+      </div>
+
+      <!-- Admin Master Control Toggle (Only visible to Primary Admin / Controller) -->
+      <div id="adminControlBox" style="margin-top: 14px; padding: 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; display: none;">
+        <strong style="font-size: 13px; color: #92400e;"><i class="fas fa-shield-halved"></i> Master Controller Settings</strong>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-top: 6px; cursor: pointer;">
+          <input type="checkbox" id="allowTeachersDeleteCheck" onchange="toggleTeacherDeletePermission()" />
+          Allow other teachers to delete records (Uncheck for Admin-only delete)
+        </label>
+      </div>
+
+      <button type="button" class="btn btn-outline" style="border-color: var(--danger); color: var(--danger); margin-top: 16px;" onclick="logoutUser()">
+        <i class="fas fa-right-from-bracket"></i> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Optional Firebase SDK for Multi-Device Cloud Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    /*************************************************************************
+     * 1. OPTIONAL FIREBASE CLOUD CONFIG (Paste your Firebase config below
+     *    to sync accounts, students, and results across all mobile devices)
+     *************************************************************************/
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    let db = null;
+    if (firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+    }
+
+    /*************************************************************************
+     * 2. BANGLADESH ADMINISTRATIVE DATA (DIVISIONS -> DISTRICTS -> UPAZILAS)
+     *************************************************************************/
+    const bdLocations = {
+      "Dhaka": {
+        "Dhaka": ["Dhanmondi", "Gulshan", "Mirpur", "Uttara", "Mohammadpur", "Savar", "Dhamrai", "Keraniganj", "Nawabganj", "Dohar"],
+        "Gazipur": ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
+        "Narayanganj": ["Narayanganj Sadar", "Araihazar", "Bandar", "Rupganj", "Sonargaon"],
+        "Narsingdi": ["Narsingdi Sadar", "Belabo", "Monohardi", "Palash", "Raipura", "Shibpur"],
+        "Munshiganj": ["Munshiganj Sadar", "Gazaria", "Lohajang", "Sirajdikhan", "Sreenagar", "Tongibari"],
+        "Manikganj": ["Manikganj Sadar", "Daulatpur", "Ghior", "Harirampur", "Saturia", "Shivalaya", "Singair"],
+        "Tangail": ["Tangail Sadar", "Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur"],
+        "Kishoreganj": ["Kishoreganj Sadar", "Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj", "Katiadi", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"],
+        "Faridpur": ["Faridpur Sadar", "Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"],
+        "Gopalganj": ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],
+        "Madaripur": ["Madaripur Sadar", "Kalkini", "Rajoir", "Shibchar", "Dasar"],
+        "Shariatpur": ["Shariatpur Sadar", "Bhedarganj", "Damudya", "Gosairhat", "Naria", "Zajira"],
+        "Rajbari": ["Rajbari Sadar", "Baliakandi", "Goalandaghat", "Kalukhali", "Pangsha"]
+      },
+      "Chattogram": {
+        "Chattogram": ["Kotwali", "Pahartali", "Panchlaish", "Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda"],
+        "Cox's Bazar": ["Cox's Bazar Sadar", "Chakaria", "Eidgaon", "Kutubdia", "Maheshkhali", "Pekua", "Ramu", "Teknaf", "Ukhia"],
+        "Cumilla": ["Cumilla Sadar", "Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Daudkandi", "Debidwar", "Homna", "Laksam", "Lalmai", "Meghna", "Monohargonj", "Muradnagar", "Nangalkot", "Titas"],
+        "Brahmanbaria": ["Brahmanbaria Sadar", "Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Kasba", "Nabinagar", "Nasirnagar", "Sarail"],
+        "Chandpur": ["Chandpur Sadar", "Faridganj", "Haimchar", "Haziganj", "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"],
+        "Feni": ["Feni Sadar", "Chhagalnaiya", "Daganbhuiyan", "Fulgazi", "Parshuram", "Sonagazi"],
+        "Noakhali": ["Noakhali Sadar", "Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Senbagh", "Sonaimuri", "Subarnachar"],
+        "Lakshmipur": ["Lakshmipur Sadar", "Kamalnagar", "Raipur", "Ramganj", "Ramgati"],
+        "Rangamati": ["Rangamati Sadar", "Bagaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali"],
+        "Khagrachhari": ["Khagrachhari Sadar", "Dighinala", "Guimara", "Lakshmichhari", "Mahalchhari", "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"],
+        "Bandarban": ["Bandarban Sadar", "Alikadam", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"]
+      },
+      "Rajshahi": {
+        "Rajshahi": ["Boalia", "Rajpara", "Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"],
+        "Bogura": ["Bogura Sadar", "Adamdighi", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"],
+        "Pabna": ["Pabna Sadar", "Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Santhia", "Sujanagar"],
+        "Sirajganj": ["Sirajganj Sadar", "Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj", "Shahjadpur", "Tarash", "Ullahpara"],
+        "Natore": ["Natore Sadar", "Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Singra"],
+        "Naogaon": ["Naogaon Sadar", "Atrai", "Badalgachhi", "Dhamoirhat", "Manda", "Mahadebpur", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"],
+        "Joypurhat": ["Joypurhat Sadar", "Akkelpur", "Kalai", "Khetlal", "Panchbibi"],
+        "Chapainawabganj": ["Chapainawabganj Sadar", "Bholahat", "Gomastapur", "Nachole", "Shibganj"]
+      },
+      "Khulna": {
+        "Khulna": ["Khulna Sadar", "Sonadanga", "Batiaghata", "Dacope", "Dumuria", "Dighalia", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada"],
+        "Jashore": ["Jashore Sadar", "Abhaynagar", "Bagherpara", "Chaugachha", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],
+        "Satkhira": ["Satkhira Sadar", "Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Shyamnagar", "Tala"],
+        "Bagerhat": ["Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua", "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sarankhola"],
+        "Jhenaidah": ["Jhenaidah Sadar", "Harinakunda", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
+        "Magura": ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],
+        "Narail": ["Narail Sadar", "Kalia", "Lohagara"],
+        "Kushtia": ["Kushtia Sadar", "Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Mirpur"],
+        "Chuadanga": ["Chuadanga Sadar", "Alamdanga", "Damurhuda", "Jibannagar"],
+        "Meherpur": ["Meherpur Sadar", "Gangni", "Mujibnagar"]
+      },
+      "Barishal": {
+        "Barishal": ["Barishal Sadar", "Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],
+        "Patuakhali": ["Patuakhali Sadar", "Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Rangabali"],
+        "Bhola": ["Bhola Sadar", "Burhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],
+        "Pirojpur": ["Pirojpur Sadar", "Bhandaria", "Kawkhali", "Mathbaria", "Nazirpur", "Nesarabad", "Indurkani"],
+        "Barguna": ["Barguna Sadar", "Amtali", "Bamna", "Betagi", "Patharghata", "Taltali"],
+        "Jhalokati": ["Jhalokati Sadar", "Kathalia", "Nalchity", "Rajapur"]
+      },
+      "Sylhet": {
+        "Sylhet": ["Sylhet Sadar", "Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat", "Osmani Nagar", "Zakiganj"],
+        "Moulvibazar": ["Moulvibazar Sadar", "Barlekha", "Juri", "Kamalganj", "Kulaura", "Rajnagar", "Sreemangal"],
+        "Habiganj": ["Habiganj Sadar", "Ajmiriganj", "Bahubal", "Baniyachong", "Chunarughat", "Lakhai", "Madhabpur", "Nabiganj", "Shaistaganj"],
+        "Sunamganj": ["Sunamganj Sadar", "Bishwamvarpur", "Chhatak", "Derai", "Dharamapasha", "Dowarabazar", "Jagannathpur", "Jamalganj", "Shalla", "Tahirpur", "Madhyanagar"]
+      },
+      "Rangpur": {
+        "Rangpur": ["Rangpur Sadar", "Badarganj", "Gangachhara", "Kaunia", "Mithapukur", "Pirgachha", "Pirganj", "Taraganj"],
+        "Dinajpur": ["Dinajpur Sadar", "Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],
+        "Gaibandha": ["Gaibandha Sadar", "Fulchhari", "Gobindaganj", "Palashbari", "Sadullapur", "Sughatta", "Sundarganj"],
+        "Kurigram": ["Kurigram Sadar", "Bhurungamari", "Char Rajibpur", "Chilmari", "Nageshwari", "Phulbari", "Rajarhat", "Raomari", "Ulipur"],
+        "Lalmonirhat": ["Lalmonirhat Sadar", "Aditmari", "Hatibandha", "Kaliganj", "Patgram"],
+        "Nilphamari": ["Nilphamari Sadar", "Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Saidpur"],
+        "Panchagarh": ["Panchagarh Sadar", "Atwari", "Boda", "Debiganj", "Tetulia"],
+        "Thakurgaon": ["Thakurgaon Sadar", "Baliadangi", "Haripur", "Pirganj", "Ranisankail"]
+      },
+      "Mymensingh": {
+        "Mymensingh": ["Mymensingh Sadar", "Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Nandail", "Phulpur", "Tara Khanda", "Trishal"],
+        "Jamalpur": ["Jamalpur Sadar", "Baksiganj", "Dewanganj", "Islampur", "Madarganj", "Melandaha", "Sarishabari"],
+        "Sherpur": ["Sherpur Sadar", "Jhenaigati", "Nakla", "Nalitabari", "Sreebardi"],
+        "Netrokona": ["Netrokona Sadar", "Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Purbadhala"]
+      }
+    };
+
+    /*************************************************************************
+     * 3. APPLICATION STATE & STORAGE HELPERS
+     *************************************************************************/
+    let appState = {
+      users: [],
+      students: [],
+      results: [],
+      settings: {
+        allowTeachersDelete: true
+      }
+    };
+
+    let currentUser = null;
+    let selectedClassFilter = "ALL";
+    let currentTab = "students";
+
+    const CLASSES = [
+      "Class 1", "Class 2", "Class 3", "Class 4", "Class 5",
+      "Class 6", "Class 7", "Class 8", "Class 9", "Class 10"
+    ];
+
+    function loadAppState(callback) {
+      if (db) {
+        db.ref("eduManageData").on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (val) {
+            appState.users = val.users ? Object.values(val.users) : [];
+            appState.students = val.students ? Object.values(val.students) : [];
+            appState.results = val.results ? Object.values(val.results) : [];
+            appState.settings = val.settings || { allowTeachersDelete: true };
+          }
+          if (currentUser) {
+            const refreshed = appState.users.find(u => u.userId === currentUser.userId);
+            if (refreshed) currentUser = refreshed;
+            renderAllData();
+          }
+          if (callback) callback();
+        });
+      } else {
+        const saved = localStorage.getItem("eduManagePro_State");
+        if (saved) {
+          appState = JSON.parse(saved);
+        }
+        if (callback) callback();
+      }
+    }
+
+    function saveAppState() {
+      localStorage.setItem("eduManagePro_State", JSON.stringify(appState));
+      if (db) {
+        db.ref("eduManageData").set({
+          users: appState.users,
+          students: appState.students,
+          results: appState.results,
+          settings: appState.settings
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 4. CASCADING LOCATION DROPDOWNS
+     *************************************************************************/
+    function initDivisions() {
+      const divSelect = document.getElementById("regDivision");
+      divSelect.innerHTML = '<option value="">Select Division</option>';
+      Object.keys(bdLocations).forEach(div => {
+        const opt = document.createElement("option");
+        opt.value = div;
+        opt.textContent = div;
+        divSelect.appendChild(opt);
+      });
+    }
+
+    function handleDivisionChange() {
+      const div = document.getElementById("regDivision").value;
+      const distSelect = document.getElementById("regDistrict");
+      const thanaSelect = document.getElementById("regThana");
+      distSelect.innerHTML = '<option value="">Select District</option>';
+      thanaSelect.innerHTML = '<option value="">Select Upazila / Thana</option>';
+
+      if (div && bdLocations[div]) {
+        Object.keys(bdLocations[div]).forEach(dist => {
+          const opt = document.createElement("option");
+          opt.value = dist;
+          opt.textContent = dist;
+          distSelect.appendChild(opt);
+        });
+      }
+    }
+
+    function handleDistrictChange() {
+      const div = document.getElementById("regDivision").value;
+      const dist = document.getElementById("regDistrict").value;
+      const thanaSelect = document.getElementById("regThana");
+      thanaSelect.innerHTML = '<option value="">Select Upazila / Thana</option>';
+
+      if (div && dist && bdLocations[div][dist]) {
+        bdLocations[div][dist].forEach(thana => {
+          const opt = document.createElement("option");
+          opt.value = thana;
+          opt.textContent = thana;
+          thanaSelect.appendChild(opt);
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 5. PASSWORD RULES, AUTO USER ID & AUTHENTICATION
+     *************************************************************************/
+    function validatePasswordRules(password) {
+      if (password.length < 8 || password.length > 12) return false;
+      const hasUpper = /[A-Z]/.test(password);
+      const hasLower = /[a-z]/.test(password);
+      const hasNumber = /[0-9]/.test(password);
+      return hasUpper && hasLower && hasNumber;
+    }
+
+    function generateTeacherUserId() {
+      // Must start with "01", strictly numbers, maximum 6 digits (e.g., 010001)
+      let nextSeq = appState.users.length + 1;
+      let candidate = "01" + String(nextSeq).padStart(4, "0");
+      while (appState.users.some(u => u.userId === candidate)) {
+        nextSeq++;
+        candidate = "01" + String(nextSeq).padStart(4, "0");
+      }
+      return candidate.slice(0, 6);
+    }
+
+    function togglePasswordVisibility(inputId, iconEl) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        iconEl.classList.remove("fa-eye");
+        iconEl.classList.add("fa-eye-slash");
+      } else {
+        input.type = "password";
+        iconEl.classList.remove("fa-eye-slash");
+        iconEl.classList.add("fa-eye");
+      }
+    }
+
+    function switchAuthView(view) {
+      const card = document.getElementById("authCard");
+      card.classList.remove("slide-down-anim");
+      void card.offsetWidth; // trigger reflow for animation
+      card.classList.add("slide-down-anim");
+
+      document.getElementById("loginForm").classList.add("hidden");
+      document.getElementById("signupForm").classList.add("hidden");
+      document.getElementById("forgotForm").classList.add("hidden");
+
+      document.querySelectorAll(".error-msg").forEach(el => el.style.display = "none");
+
+      if (view === "login") {
+        document.getElementById("authTitle").textContent = "Teacher & Admin Login";
+        document.getElementById("authSubtitle").textContent = "Access your educational institution portal";
+        document.getElementById("loginForm").classList.remove("hidden");
+      } else if (view === "signup") {
+        document.getElementById("authTitle").textContent = "Create Teacher Account";
+        document.getElementById("authSubtitle").textContent = "Register your institution & generate User ID";
+        document.getElementById("signupForm").classList.remove("hidden");
+      } else if (view === "forgot") {
+        document.getElementById("authTitle").textContent = "Recover Password";
+        document.getElementById("authSubtitle").textContent = "Reset password using your registered G-mail / E-mail";
+        document.getElementById("forgotForm").classList.remove("hidden");
+      }
+    }
+
+    // Sign-up Handler
+    document.getElementById("signupForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const firstName = document.getElementById("regFirstName").value.trim();
+      const lastName = document.getElementById("regLastName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const division = document.getElementById("regDivision").value;
+      const district = document.getElementById("regDistrict").value;
+      const thana = document.getElementById("regThana").value;
+      const institution = document.getElementById("regInstitution").value.trim();
+      const password = document.getElementById("regPassword").value;
+
+      const passError = document.getElementById("signupPassError");
+      if (!validatePasswordRules(password)) {
+        passError.style.display = "block";
+        return;
+      }
+      passError.style.display = "none";
+
+      if (appState.users.some(u => u.email === email || u.phone === phone)) {
+        alert("An account with this G-mail / E-mail or Phone Number already exists.");
+        return;
+      }
+
+      const newUserId = generateTeacherUserId();
+      const isFirstController = appState.users.length === 0;
+
+      const newUser = {
+        userId: newUserId,
+        firstName,
+        lastName,
+        email,
+        phone,
+        division,
+        district,
+        thana,
+        institution,
+        password,
+        isController: isFirstController
+      };
+
+      appState.users.push(newUser);
+      saveAppState();
+      currentUser = newUser;
+      sessionStorage.setItem("eduActiveUserId", newUser.userId);
+
+      showThankYouAndEnterApp();
+    });
+
+    // Login Handler
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const identifier = document.getElementById("loginIdentifier").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      const emailErr = document.getElementById("loginEmailError");
+      const passErr = document.getElementById("loginPassError");
+      emailErr.style.display = "none";
+      passErr.style.display = "none";
+
+      const matchedUser = appState.users.find(
+        u => u.email.toLowerCase() === identifier || u.phone === identifier
+      );
+
+      if (!matchedUser) {
+        emailErr.textContent = "Rong Your G-mail/ E-mail";
+        emailErr.style.display = "block";
+        return;
+      }
+
+      if (matchedUser.password !== password) {
+        passErr.textContent = "Rong Your Password";
+        passErr.style.display = "block";
+        return;
+      }
+
+      currentUser = matchedUser;
+      sessionStorage.setItem("eduActiveUserId", matchedUser.userId);
+      showThankYouAndEnterApp();
+    });
+
+    // Forgot Password Handler
+    document.getElementById("forgotForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
+      const newPass = document.getElementById("resetNewPassword").value;
+
+      const forgotErr = document.getElementById("forgotError");
+      const resetPassErr = document.getElementById("resetPassError");
+      forgotErr.style.display = "none";
+      resetPassErr.style.display = "none";
+
+      const userIndex = appState.users.findIndex(u => u.email.toLowerCase() === email);
+      if (userIndex === -1) {
+        forgotErr.textContent = "Rong Your G-mail/ E-mail";
+        forgotErr.style.display = "block";
+        return;
+      }
+
+      if (!validatePasswordRules(newPass)) {
+        resetPassErr.style.display = "block";
+        return;
+      }
+
+      appState.users[userIndex].password = newPass;
+      saveAppState();
+      alert("Password updated successfully! Please login with your new password.");
+      switchAuthView("login");
+    });
+
+    function showThankYouAndEnterApp() {
+      const splash = document.getElementById("thankYouScreen");
+      splash.style.display = "flex";
+      setTimeout(() => {
+        splash.style.display = "none";
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("appScreen").style.display = "block";
+        renderAllData();
+      }, 1700);
+    }
+
+    function logoutUser() {
+      closeProfileModal();
+      currentUser = null;
+      sessionStorage.removeItem("eduActiveUserId");
+      document.getElementById("appScreen").style.display = "none";
+      document.getElementById("authScreen").style.display = "flex";
+      switchAuthView("login");
+    }
+
+    /*************************************************************************
+     * 6. HEADER 3-DOT MENU, SEARCH & TAB NAVIGATION
+     *************************************************************************/
+    function buildThreeDotClassMenu() {
+      const menuList = document.getElementById("classMenuList");
+      menuList.innerHTML = "";
+
+      const allItem = document.createElement("div");
+      allItem.className = "class-item" + (selectedClassFilter === "ALL" ? " active" : "");
+      allItem.innerHTML = `<span>All Classes (1st - 10th)</span><i class="fas fa-layer-group"></i>`;
+      allItem.onclick = () => {
+        syncClassSelection("ALL");
+        toggleThreeDotMenu(false);
+      };
+      menuList.appendChild(allItem);
+
+      CLASSES.forEach((cls, idx) => {
+        const div = document.createElement("div");
+        div.className = "class-item" + (selectedClassFilter === cls ? " active" : "");
+        div.innerHTML = `<span>${idx + 1}. ${cls}</span><i class="fas fa-chevron-right" style="font-size:11px;"></i>`;
+        div.onclick = () => {
+          syncClassSelection(cls);
+          toggleThreeDotMenu(false);
+        };
+        menuList.appendChild(div);
+      });
+    }
+
+    function toggleThreeDotMenu(forceState) {
+      const menu = document.getElementById("threeDotMenu");
+      if (typeof forceState === "boolean") {
+        menu.classList.toggle("open", forceState);
+      } else {
+        menu.classList.toggle("open");
+      }
+    }
+
+    function syncClassSelection(clsValue) {
+      selectedClassFilter = clsValue;
+      document.getElementById("searchClassSelect").value = clsValue;
+      document.getElementById("activeClassLabel").textContent =
+        clsValue === "ALL" ? "All Classes" : clsValue;
+      buildThreeDotClassMenu();
+      renderAllData();
+    }
+
+    function switchMainTab(tabName) {
+      currentTab = tabName;
+      document.getElementById("tabStudents").classList.toggle("active", tabName === "students");
+      document.getElementById("tabResults").classList.toggle("active", tabName === "results");
+      document.getElementById("tabAdd").classList.toggle("active", tabName === "add");
+
+      document.getElementById("sectionStudents").classList.toggle("hidden", tabName !== "students");
+      document.getElementById("sectionResults").classList.toggle("hidden", tabName !== "results");
+      document.getElementById("sectionAdd").classList.toggle("hidden", tabName !== "add");
+    }
+
+    /*************************************************************************
+     * 7. ADD & DELETE STUDENT / RESULT INFORMATION
+     *************************************************************************/
+    document.getElementById("addStudentForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const newStudent = {
+        id: "ST_" + Date.now(),
+        name: document.getElementById("stName").value.trim(),
+        roll: document.getElementById("stRoll").value.trim(),
+        studentClass: document.getElementById("stClass").value,
+        phone: document.getElementById("stPhone").value.trim(),
+        address: document.getElementById("stAddress").value.trim() || "N/A",
+        addedBy: currentUser ? currentUser.userId : "Unknown"
+      };
+
+      appState.students.push(newStudent);
+      saveAppState();
+      this.reset();
+      switchMainTab("students");
+      renderAllData();
+    });
+
+    document.getElementById("addResultForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const newResult = {
+        id: "RES_" + Date.now(),
+        studentName: document.getElementById("resStName").value.trim(),
+        roll: document.getElementById("resRoll").value.trim(),
+        studentClass: document.getElementById("resClass").value,
+        examName: document.getElementById("resExamName").value.trim(),
+        marks: document.getElementById("resMarks").value.trim(),
+        grade: document.getElementById("resGrade").value.trim(),
+        addedBy: currentUser ? currentUser.userId : "Unknown"
+      };
+
+      appState.results.push(newResult);
+      saveAppState();
+      this.reset();
+      switchMainTab("results");
+      renderAllData();
+    });
+
+    function canCurrentUserDelete() {
+      if (!currentUser) return false;
+      if (currentUser.isController) return true;
+      return appState.settings.allowTeachersDelete;
+    }
+
+    function deleteStudent(id) {
+      if (!canCurrentUserDelete()) {
+        alert("Only the Primary Controller has permission to delete records.");
+        return;
+      }
+      if (confirm("Are you sure you want to delete this student record?")) {
+        appState.students = appState.students.filter(s => s.id !== id);
+        saveAppState();
+        renderAllData();
+      }
+    }
+
+    function deleteResult(id) {
+      if (!canCurrentUserDelete()) {
+        alert("Only the Primary Controller has permission to delete records.");
+        return;
+      }
+      if (confirm("Are you sure you want to delete this result record?")) {
+        appState.results = appState.results.filter(r => r.id !== id);
+        saveAppState();
+        renderAllData();
+      }
+    }
+
+    /*************************************************************************
+     * 8. RENDERING & SEARCH FILTERING
+     *************************************************************************/
+    function renderAllData() {
+      if (!currentUser) return;
+
+      // Update Banner & Counts
+      document.getElementById("bannerInstName").textContent = currentUser.institution;
+      document.getElementById("bannerLocation").textContent =
+        `${currentUser.division}, ${currentUser.district}, ${currentUser.thana} | Teacher: ${currentUser.firstName} ${currentUser.lastName}`;
+      document.getElementById("bannerUserBadge").textContent =
+        `User ID: ${currentUser.userId} ${currentUser.isController ? "(Controller)" : ""}`;
+
+      document.getElementById("totalStudentsCount").textContent = appState.students.length;
+      document.getElementById("totalResultsCount").textContent = appState.results.length;
+      document.getElementById("totalTeachersCount").textContent = appState.users.length;
+
+      // Class-wise count pills
+      const pillsContainer = document.getElementById("classCountPills");
+      pillsContainer.innerHTML = "";
+      CLASSES.forEach(cls => {
+        const count = appState.students.filter(s => s.studentClass === cls).length;
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.style.cursor = "pointer";
+        pill.textContent = `${cls}: ${count}`;
+        pill.onclick = () => syncClassSelection(cls);
+        pillsContainer.appendChild(pill);
+      });
+
+      const classFilteredStudents = selectedClassFilter === "ALL"
+        ? appState.students
+        : appState.students.filter(s => s.studentClass === selectedClassFilter);
+      document.getElementById("selectedClassCount").textContent = classFilteredStudents.length;
+
+      const rollQuery = document.getElementById("searchRollInput").value.trim().toLowerCase();
+      const filterLabelText = selectedClassFilter === "ALL" ? "Showing: All Classes" : `Showing: ${selectedClassFilter}`;
+      document.getElementById("studentFilterTag").textContent = filterLabelText;
+      document.getElementById("resultFilterTag").textContent = filterLabelText;
+
+      // Filter Students
+      const filteredStudents = classFilteredStudents.filter(st =>
+        rollQuery === "" || st.roll.toLowerCase().includes(rollQuery)
+      );
+
+      const stContainer = document.getElementById("studentListContainer");
+      stContainer.innerHTML = "";
+      if (filteredStudents.length === 0) {
+        stContainer.innerHTML = `<div class="empty-state">No student records found. Click "+ Add Info" to add student data.</div>`;
+      } else {
+        filteredStudents.forEach(st => {
+          const item = document.createElement("div");
+          item.className = "student-item";
+          item.innerHTML = `
+            <div class="student-info">
+              <h4>${st.name} <span class="pill" style="margin-left:6px;">${st.studentClass}</span></h4>
+              <div class="student-meta">
+                <strong>Roll:</strong> ${st.roll} &bull; <strong>Phone:</strong> ${st.phone}<br/>
+                <strong>Info/Address:</strong> ${st.address} &bull; <strong>Added By ID:</strong> ${st.addedBy}
+              </div>
+            </div>
+            <button class="btn-delete" onclick="deleteStudent('${st.id}')">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          `;
+          stContainer.appendChild(item);
+        });
+      }
+
+      // Filter Results
+      const filteredResults = appState.results.filter(res => {
+        const matchesClass = selectedClassFilter === "ALL" || res.studentClass === selectedClassFilter;
+        const matchesRoll = rollQuery === "" || res.roll.toLowerCase().includes(rollQuery);
+        return matchesClass && matchesRoll;
+      });
+
+      const resContainer = document.getElementById("resultListContainer");
+      resContainer.innerHTML = "";
+      if (filteredResults.length === 0) {
+        resContainer.innerHTML = `<div class="empty-state">No exam results found for the selected filter.</div>`;
+      } else {
+        filteredResults.forEach(res => {
+          const item = document.createElement("div");
+          item.className = "student-item";
+          item.innerHTML = `
+            <div class="student-info">
+              <h4>${res.studentName} <span class="pill" style="margin-left:6px;">${res.studentClass}</span></h4>
+              <div class="student-meta">
+                <strong>Roll:</strong> ${res.roll} &bull; <strong>Exam:</strong> ${res.examName}<br/>
+                <strong>Marks/GPA:</strong> ${res.marks} &bull; <strong>Grade:</strong> ${res.grade} &bull; <strong>By ID:</strong> ${res.addedBy}
+              </div>
+            </div>
+            <button class="btn-delete" onclick="deleteResult('${res.id}')">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          `;
+          resContainer.appendChild(item);
+        });
+      }
+    }
+
+    /*************************************************************************
+     * 9. PROFILE, SETTINGS & MEMBER DIRECTORY MODAL
+     *************************************************************************/
+    function openProfileModal() {
+      if (!currentUser) return;
+      document.getElementById("profUserId").value = currentUser.userId;
+      document.getElementById("profRole").value = currentUser.isController ? "Primary Controller (Admin)" : "Teacher Member";
+      document.getElementById("profFirstName").value = currentUser.firstName;
+      document.getElementById("profLastName").value = currentUser.lastName;
+      document.getElementById("profInstitution").value = currentUser.institution;
+
+      document.getElementById("modalMemberCount").textContent = `Total Members: ${appState.users.length}`;
+      const memberListEl = document.getElementById("modalMemberList");
+      memberListEl.innerHTML = "";
+
+      appState.users.forEach(u => {
+        const row = document.createElement("div");
+        row.className = "member-row";
+        row.innerHTML = `
+          <span><strong>ID: ${u.userId}</strong> (${u.firstName} ${u.lastName})</span>
+          <span style="color:var(--muted);">${u.phone}</span>
+        `;
+        memberListEl.appendChild(row);
+      });
+
+      const adminBox = document.getElementById("adminControlBox");
+      if (currentUser.isController) {
+        adminBox.style.display = "block";
+        document.getElementById("allowTeachersDeleteCheck").checked = appState.settings.allowTeachersDelete;
+      } else {
+        adminBox.style.display = "none";
+      }
+
+      document.getElementById("profileModal").classList.add("open");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profileModal").classList.remove("open");
+    }
+
+    document.getElementById("editProfileForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const updatedFirst = document.getElementById("profFirstName").value.trim();
+      const updatedLast = document.getElementById("profLastName").value.trim();
+      const updatedInst = document.getElementById("profInstitution").value.trim();
+
+      const idx = appState.users.findIndex(u => u.userId === currentUser.userId);
+      if (idx !== -1) {
+        appState.users[idx].firstName = updatedFirst;
+        appState.users[idx].lastName = updatedLast;
+        appState.users[idx].institution = updatedInst;
+        currentUser = appState.users[idx];
+        saveAppState();
+        renderAllData();
+        closeProfileModal();
+      }
+    });
+
+    function toggleTeacherDeletePermission() {
+      if (!currentUser || !currentUser.isController) return;
+      appState.settings.allowTeachersDelete = document.getElementById("allowTeachersDeleteCheck").checked;
+      saveAppState();
+    }
+
+    // Close 3-dot dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+      const wrapper = document.querySelector(".three-dot-wrapper");
+      if (wrapper && !wrapper.contains(e.target)) {
+        toggleThreeDotMenu(false);
+      }
+    });
+
+    /*************************************************************************
+     * 10. INITIALIZE APP ON LOAD
+     *************************************************************************/
+    window.addEventListener("DOMContentLoaded", () => {
+      initDivisions();
+      buildThreeDotClassMenu();
+      loadAppState(() => {
+        const activeId = sessionStorage.getItem("eduActiveUserId");
+        if (activeId) {
+          const found = appState.users.find(u => u.userId === activeId);
+          if (found) {
+            currentUser = found;
+            document.getElementById("authScreen").style.display = "none";
+            document.getElementById("appScreen").style.display = "block";
+            renderAllData();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
